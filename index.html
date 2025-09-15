@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Brukerdata</title>
+  </head>
+  <body>
+    <h1>Legg inn data</h1>
+
+    <form id="userForm">
+      <label>Navn:</label><br />
+      <input type="text" id="name" required /><br /><br />
+
+      <label>Email:</label><br />
+      <input type="email" id="email" required /><br /><br />
+
+      <label>Melding:</label><br />
+      <textarea id="message"></textarea><br /><br />
+
+      <button type="submit">Send</button>
+    </form>
+
+    <h2>Alle brukere</h2>
+    <ul id="userList"></ul>
+
+    <script>
+      const form = document.getElementById("userForm");
+      const userList = document.getElementById("userList");
+
+      // Hente alle brukere
+      async function fetchUsers() {
+        const response = await fetch(
+          "https://zonal-endurance-production.up.railway.app/users"
+        );
+        const data = await response.json();
+        userList.innerHTML = "";
+        data.users.forEach((user) => {
+          const li = document.createElement("li");
+          li.textContent = `ID: ${user[0]}, Navn: ${user[1]}, Email: ${user[2]}, Melding: ${user[3]}`;
+          userList.appendChild(li);
+        });
+      }
+
+      // Sende data via skjema
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const userData = {
+          name: document.getElementById("name").value,
+          email: document.getElementById("email").value,
+          message: document.getElementById("message").value,
+        };
+
+        await fetch("https://zonal-endurance-production.up.railway.app/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userData),
+        });
+
+        form.reset();
+        fetchUsers();
+      });
+
+      // Last inn brukere ved start
+      fetchUsers();
+    </script>
+  </body>
+</html>
